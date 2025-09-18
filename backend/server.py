@@ -288,7 +288,7 @@ async def login_user(login_data: UserLogin):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
     access_token = create_access_token(data={"sub": user_doc["username"]})
-    user_data = {k: v for k, v in user_doc.items() if k != "password_hash"}
+    user_data = {k: v for k, v in user_doc.items() if k not in ["password_hash", "_id"]}
     
     return {
         "access_token": access_token,
