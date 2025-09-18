@@ -271,11 +271,14 @@ async def register_user(user_data: UserCreate):
     user_dict = user_data.dict()
     user_dict.pop("password")
     user_dict["password_hash"] = hashed_password
+    user_dict["id"] = str(uuid.uuid4())
+    user_dict["created_at"] = datetime.utcnow()
+    user_dict["is_active"] = True
     
-    user_obj = User(**user_dict)
-    await db.users.insert_one(user_obj.dict())
+    # Insert directly to DB to preserve password_hash
+    await db.users.insert_one(user_dict)
     
-    return {"message": "User registered successfully", "user_id": user_obj.id}
+    return {"message": "User registered successfully", "user_id": user_dict["id"]}
 
 @api_router.post("/auth/login", response_model=Token)
 async def login_user(login_data: UserLogin):
